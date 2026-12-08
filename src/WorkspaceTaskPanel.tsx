@@ -48,6 +48,7 @@ export function WorkspaceTaskPanel({
   const [criteriaOpen, setCriteriaOpen] = useState(false);
   const [discard, setDiscard] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const heldKey = useRef(false);
   // Deleting has no undo, so it takes a second, deliberate click.
   useEffect(() => {
     if (!confirmDelete) return;
@@ -350,7 +351,15 @@ export function WorkspaceTaskPanel({
                     className="task-delete-action"
                     disabled={locked || sessionDirty}
                     onBlur={() => setConfirmDelete(false)}
+                    onKeyDown={(e) => {
+                      heldKey.current = e.repeat;
+                    }}
+                    onKeyUp={() => {
+                      heldKey.current = false;
+                    }}
                     onClick={async () => {
+                      // A held Enter repeats the click; it must not confirm.
+                      if (heldKey.current) return;
                       if (!confirmDelete) {
                         setConfirmDelete(true);
                         return;
