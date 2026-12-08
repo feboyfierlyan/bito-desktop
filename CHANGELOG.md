@@ -2,6 +2,17 @@
 
 Perubahan Bito per versi. Setiap rilis ditautkan ke commit dan file distribusinya sendiri; versi lama tetap tersedia.
 
+## [0.7.0](https://github.com/feboyfierlyan/bito-desktop/releases/tag/v0.7.0) — 8 Desember 2026
+
+- Tugas singkat dan tugas proyek bisa dihapus satu per satu dari panel detail, dengan klik kedua sebagai konfirmasi.
+- Akun yang belum terdaftar mendapat penjelasan langsung di halaman browser setelah login Google.
+- Chat memakai palet baru, kolom tulis dua baris dengan tombol lampir dan area layar yang terlihat, serta menyingkir saat Pengaturan atau Ruang Kerja dibuka.
+- Mode gelap, dan dock maskot berlabel.
+- Sesi fokus: jeda cepat tetap bisa dilanjutkan, durasi terpilih mengikuti sesi berjalan, dan angka awal tidak melompat.
+- Perbaikan tempel gambar, pemilih area layar, dan tema yang ter-reset saat "Kurangi gerakan" diubah.
+- Galat tak terduga dicatat di `errors.log` pada perangkat, dan jendela yang berhenti dimuat ulang.
+- Tautan Privasi dan Bantuan menuju dokumen di repo. Lihat [catatan rilis](docs/releases/v0.7.0.md).
+
 ## [0.6.3](https://github.com/feboyfierlyan/bito-desktop/releases/tag/v0.6.3) — 11 November 2026
 
 - Tugas memakai satu halaman dengan tab Hari ini dan Semua, ringkasan progres, serta detail tugas di kolom kanan.

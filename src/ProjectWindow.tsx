@@ -90,16 +90,27 @@ function FocusSessionView({
   act: Act;
   busy: boolean;
 }) {
-  const [preset, setPreset] = useState<"15" | "25" | "45">("25");
+  const [chosen, setPreset] = useState<"15" | "25" | "45">("25");
   const [now, setNow] = useState(() => Date.now());
+  // An open session owns the duration; the picker only applies to the next one.
+  const sessionOpen = state.focus.running || state.focus.active;
+  const sessionPreset = String(Math.round(state.focus.duration / 60));
+  const preset =
+    sessionOpen && ["15", "25", "45"].includes(sessionPreset)
+      ? (sessionPreset as "15" | "25" | "45")
+      : chosen;
   useEffect(() => {
     if (!state.focus.running) return;
+    setNow(Date.now());
     const id = window.setInterval(() => setNow(Date.now()), 500);
     return () => window.clearInterval(id);
   }, [state.focus.running]);
 
   const remainingSec = state.focus.running && state.focus.deadline
-    ? Math.max(0, Math.ceil((state.focus.deadline - now) / 1000))
+    ? Math.min(
+        state.focus.duration || Infinity,
+        Math.max(0, Math.ceil((state.focus.deadline - now) / 1000)),
+      )
     : state.focus.active
       ? Math.max(0, state.focus.remaining)
       : Number(preset) * 60;
@@ -159,9 +170,9 @@ function FocusSessionView({
             }
           }}
         >
-          <BitoSegmentedItem value="15" label="15 menit" disabled={state.focus.running} />
-          <BitoSegmentedItem value="25" label="25 menit" disabled={state.focus.running} />
-          <BitoSegmentedItem value="45" label="45 menit" disabled={state.focus.running} />
+          <BitoSegmentedItem value="15" label="15 menit" disabled={sessionOpen} />
+          <BitoSegmentedItem value="25" label="25 menit" disabled={sessionOpen} />
+          <BitoSegmentedItem value="45" label="45 menit" disabled={sessionOpen} />
         </BitoSegmentedControl>
 
         <div className="focus-countdown-readout" aria-live="off">
@@ -185,7 +196,7 @@ function FocusSessionView({
               <Pause size={15} />
               Jeda sebentar
             </BitoButton>
-          ) : state.focus.active && state.focus.remaining > 0 && state.focus.remaining < state.focus.duration ? (
+          ) : state.focus.active && state.focus.remaining > 0 ? (
             <BitoButton
               type="button"
               variant="primary"
