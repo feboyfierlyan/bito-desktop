@@ -931,7 +931,7 @@ export function SettingsWindow({
                     type="button"
                     className="pref-link-row"
                     onClick={() =>
-                      void run("open-link", "https://bito.app/help")
+                      void run("open-link", "https://github.com/feboyfierlyan/bito-desktop/blob/main/docs/HELP.md")
                     }
                   >
                     <span>

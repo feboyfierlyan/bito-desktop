@@ -8,7 +8,7 @@ export type CompletionAssets = {
   character?: string;
   font?: string;
 };
-export type CompletionStatus = "success" | "error";
+export type CompletionStatus = "success" | "error" | "denied";
 
 export async function readCompletionAssets(
   root: string,
@@ -35,10 +35,16 @@ export function renderCompletionPage(
   scriptNonce = "",
 ) {
   const success = status === "success";
-  const title = success ? "Sudah masuk." : "Belum bisa masuk.";
+  const title = success
+    ? "Sudah masuk."
+    : status === "denied"
+      ? "Akun ini belum terdaftar."
+      : "Belum bisa masuk.";
   const description = success
     ? "Kita lanjut di Bito, yuk."
-    : "Kembali ke Bito untuk mencoba lagi.";
+    : status === "denied"
+      ? "Login Google-mu berhasil, tetapi email ini belum didaftarkan untuk akses Bito. Minta pemilik Bito mendaftarkannya, lalu masuk lagi."
+      : "Kembali ke Bito untuk mencoba lagi.";
   const artwork = assets.artwork
     ? `<img class="artwork" src="${svgData(assets.artwork)}" alt="" aria-hidden="true" draggable="false">`
     : "";

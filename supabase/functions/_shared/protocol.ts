@@ -151,6 +151,7 @@ export function prepareContext(raw: unknown): {
     memories: (p.memories || []).map((m: unknown) => bounded(m, 500)),
     timezone: bounded(p.timezone, 80, "Asia/Jakarta"),
     utcNow: new Date().toISOString(),
+    localNow: localNow(bounded(p.timezone, 80, "Asia/Jakarta")),
     activeDesktop: desktop,
     projectContext,
   });
@@ -381,5 +382,24 @@ export async function* sseData(
   } finally {
     await reader.cancel().catch(() => {});
     reader.releaseLock();
+  }
+}
+
+/** Wall-clock time in the user's zone, so "besok jam 9" needs no UTC arithmetic. */
+export function localNow(timezone: string, now = new Date()) {
+  try {
+    return new Intl.DateTimeFormat("sv-SE", {
+      timeZone: timezone,
+      weekday: "long",
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+      hour: "2-digit",
+      minute: "2-digit",
+      hourCycle: "h23",
+      timeZoneName: "longOffset",
+    }).format(now);
+  } catch {
+    return undefined;
   }
 }

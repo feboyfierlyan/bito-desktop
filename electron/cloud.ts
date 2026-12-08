@@ -380,7 +380,10 @@ export class BitoCloud {
                   ? e.message
                   : cloudErrorText("oauth_failed"),
             });
-          await this.finishLoginPage(response, "error");
+          await this.finishLoginPage(
+            response,
+            this.view.status === "denied" ? "denied" : "error",
+          );
         } finally {
           this.completingLogin = false;
         }

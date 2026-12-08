@@ -47,6 +47,14 @@ export function WorkspaceTaskPanel({
   const [error, setError] = useState("");
   const [criteriaOpen, setCriteriaOpen] = useState(false);
   const [discard, setDiscard] = useState(false);
+  const [confirmDelete, setConfirmDelete] = useState(false);
+  // Deleting has no undo, so it takes a second, deliberate click.
+  useEffect(() => {
+    if (!confirmDelete) return;
+    const timer = setTimeout(() => setConfirmDelete(false), 5000);
+    return () => clearTimeout(timer);
+  }, [confirmDelete]);
+  useEffect(() => setConfirmDelete(false), [task?.id]);
   const held = useRef(false);
   const baseline = useRef({
     version: project?.version,
@@ -341,7 +349,13 @@ export function WorkspaceTaskPanel({
                     variant="danger"
                     className="task-delete-action"
                     disabled={locked || sessionDirty}
+                    onBlur={() => setConfirmDelete(false)}
                     onClick={async () => {
+                      if (!confirmDelete) {
+                        setConfirmDelete(true);
+                        return;
+                      }
+                      setConfirmDelete(false);
                       const r = await run(
                         project ? "project-task-delete" : "task-delete",
                         project
@@ -356,7 +370,9 @@ export function WorkspaceTaskPanel({
                     }}
                   >
                     <Trash2 size={15} />
-                    Hapus tugas
+                    <span aria-live="polite">
+                      {confirmDelete ? "Klik lagi untuk menghapus" : "Hapus tugas"}
+                    </span>
                   </BitoButton>
                 )}
               </div>

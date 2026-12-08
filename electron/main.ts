@@ -107,6 +107,7 @@ import {
 import { BitoCloud, validateCloudConfig, CloudError } from "./cloud";
 import { EncryptedSessionStorage } from "./session-storage";
 import { AuthCompletionHost, readCompletionAssets } from "./auth-completion";
+import { recordFailure } from "./crash-log";
 import { createChosenFolder } from "./local-tools";
 import {
   applyRichTool,
@@ -3912,6 +3913,29 @@ if (!app.requestSingleInstanceLock()) {
       revealPet();
       showChat();
     } else showStudio("onboarding");
+  });
+  // Without these, a stray error shows Electron's raw dialog or kills a window
+  // silently. Keep running, keep a local trace, and bring a dead window back.
+  const recovered = new WeakMap<Electron.WebContents, number>();
+  process.on("uncaughtException", (error) => {
+    console.error(error);
+    recordFailure(dataPath(), "main", error);
+  });
+  process.on("unhandledRejection", (reason) => {
+    console.error(reason);
+    recordFailure(dataPath(), "promise", reason);
+  });
+  app.on("render-process-gone", (_event, contents, details) => {
+    if (details.reason === "clean-exit" || details.reason === "killed") return;
+    recordFailure(dataPath(), "renderer", `${details.reason} ${details.exitCode}`);
+    // One automatic recovery per window every ten seconds, never a reload loop.
+    const last = recovered.get(contents) || 0;
+    recovered.set(contents, Date.now());
+    if (Date.now() - last > 10000 && !contents.isDestroyed()) contents.reload();
+  });
+  app.on("child-process-gone", (_event, details) => {
+    if (details.reason === "clean-exit" || details.reason === "killed") return;
+    recordFailure(dataPath(), details.type, `${details.reason} ${details.exitCode}`);
   });
   app.whenReady().then(async () => {
     await mkdir(dataPath(), { recursive: true });

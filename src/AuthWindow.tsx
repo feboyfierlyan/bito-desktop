@@ -198,10 +198,10 @@ export function AuthWindow({ state }: { state: Snapshot }) {
                 &amp; lampiran yang kamu kirim diproses terenkripsi melalui AI
                 cloud Bito sesuai{" "}
                 <a
-                  href="https://bito.app/privacy"
+                  href="https://github.com/feboyfierlyan/bito-desktop/blob/main/docs/PRIVACY.md"
                   onClick={(e) => {
                     e.preventDefault();
-                    void api.command("open-link", "https://bito.app/privacy");
+                    void api.command("open-link", "https://github.com/feboyfierlyan/bito-desktop/blob/main/docs/PRIVACY.md");
                   }}
                 >
                   Kebijakan Privasi

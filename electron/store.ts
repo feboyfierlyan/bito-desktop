@@ -71,11 +71,13 @@ function openDatabase(path: string): DatabaseSync {
   db.exec(
     "CREATE TABLE IF NOT EXISTS file_outputs (id TEXT PRIMARY KEY, data TEXT NOT NULL);",
   );
-  try {
-    chmodSync(path, 0o600);
-  } catch {
-    /* Windows ACLs ignore POSIX mode bits. */
-  }
+  // The WAL and shared-memory files hold the same data as the database.
+  for (const file of [path, `${path}-wal`, `${path}-shm`])
+    try {
+      if (existsSync(file)) chmodSync(file, 0o600);
+    } catch {
+      /* Windows ACLs ignore POSIX mode bits. */
+    }
   return db;
 }
 

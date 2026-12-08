@@ -13,7 +13,7 @@ test("auth completion bundles the application font without a remote font depende
     Buffer.from(assets.font!, "base64"),
     await readFile("public/fonts/bito-sans-variable.woff2"),
   );
-  for (const status of ["success", "error"] as const) {
+  for (const status of ["success", "error", "denied"] as const) {
     const html = renderCompletionPage(status, assets);
     assert.match(html, /@font-face\{font-family:"Bito Sans"/);
     assert.match(html, /data:font\/woff2;base64,/);
@@ -61,4 +61,11 @@ test("completion CSP permits only embedded fonts and keeps return navigation ori
   } finally {
     host.close();
   }
+});
+
+test("a rejected account is told why on the browser page", () => {
+  const denied = renderCompletionPage("denied");
+  assert.match(denied, /Akun ini belum terdaftar\./);
+  assert.match(denied, /belum didaftarkan untuk akses Bito/);
+  assert.doesNotMatch(renderCompletionPage("error"), /belum terdaftar/);
 });
