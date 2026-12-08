@@ -62,15 +62,26 @@ function normalizeMessages(raw: unknown): Message[] {
 
 function openDatabase(path: string): DatabaseSync {
   const db = new DatabaseSync(path);
-  db.exec(
-    "PRAGMA busy_timeout=5000; PRAGMA journal_mode=WAL; PRAGMA secure_delete=ON; CREATE TABLE IF NOT EXISTS app_state (id INTEGER PRIMARY KEY CHECK(id=1), data TEXT NOT NULL);",
-  );
-  db.exec(
-    "CREATE TABLE IF NOT EXISTS tool_receipts (id TEXT PRIMARY KEY, fingerprint TEXT NOT NULL, result TEXT);",
-  );
-  db.exec(
-    "CREATE TABLE IF NOT EXISTS file_outputs (id TEXT PRIMARY KEY, data TEXT NOT NULL);",
-  );
+  try {
+    db.exec(
+      "PRAGMA busy_timeout=5000; PRAGMA journal_mode=WAL; PRAGMA secure_delete=ON; CREATE TABLE IF NOT EXISTS app_state (id INTEGER PRIMARY KEY CHECK(id=1), data TEXT NOT NULL);",
+    );
+    db.exec(
+      "CREATE TABLE IF NOT EXISTS tool_receipts (id TEXT PRIMARY KEY, fingerprint TEXT NOT NULL, result TEXT);",
+    );
+    db.exec(
+      "CREATE TABLE IF NOT EXISTS file_outputs (id TEXT PRIMARY KEY, data TEXT NOT NULL);",
+    );
+  } catch (error) {
+    // Windows cannot rename a file that still has an open handle, so a
+    // corrupt database must be released before it can be quarantined.
+    try {
+      db.close();
+    } catch {
+      /* Already closed. */
+    }
+    throw error;
+  }
   // The WAL and shared-memory files hold the same data as the database.
   for (const file of [path, `${path}-wal`, `${path}-shm`])
     try {

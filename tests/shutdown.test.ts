@@ -32,7 +32,7 @@ test("shutdown saves once, ignores late drag/display events and keeps the databa
             build.onLoad({ filter: /.*/, namespace: "test" }, () => ({
               contents: `
           const {EventEmitter}=require('node:events');
-          export const app=Object.assign(new EventEmitter(),{setName(){},setPath(){},requestSingleInstanceLock:()=>true,
+          export const app=Object.assign(new EventEmitter(),{setName(){},setAppUserModelId(){},setPath(){},requestSingleInstanceLock:()=>true,
             whenReady:()=>new Promise(()=>{}),quit(){}});
           export const ipcMain=Object.assign(new EventEmitter(),{handle(){},removeHandler(){}});
           export const screen={getDisplayMatching:()=>({workArea:{x:0,y:25,width:1440,height:975}})};

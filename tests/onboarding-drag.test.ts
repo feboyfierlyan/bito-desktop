@@ -20,7 +20,7 @@ test("onboarding waits for the visible native frame, then one setup gesture foll
         build.onResolve({ filter: /^electron$/ }, () => ({ path: "electron", namespace: "test" }));
         build.onLoad({ filter: /.*/, namespace: "test" }, () => ({ contents: `
           const {EventEmitter}=require('node:events');
-          export const app=Object.assign(new EventEmitter(),{setName(){},setPath(){},requestSingleInstanceLock:()=>true,whenReady:()=>new Promise(()=>{})});
+          export const app=Object.assign(new EventEmitter(),{setName(){},setAppUserModelId(){},setPath(){},requestSingleInstanceLock:()=>true,whenReady:()=>new Promise(()=>{})});
           export const ipcMain=Object.assign(new EventEmitter(),{handle(){},removeHandler(){}});
           export const screen={cursor:{x:450,y:350},getCursorScreenPoint(){return {...this.cursor}}};
           export const BrowserWindow=class {};

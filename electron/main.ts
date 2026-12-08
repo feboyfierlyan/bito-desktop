@@ -2411,7 +2411,13 @@ async function command(name: string, payload: any): Promise<Reply> {
       name === "character-ready" ||
       name === "setup-painted");
   if (switchingAccount && !loginVisual) throw Error("Sedang mengganti akun.");
-  if (cloudLocked() && !name.startsWith("auth-") && !loginVisual)
+  // The sign-in screen links to the privacy policy, which must open before login.
+  if (
+    cloudLocked() &&
+    !name.startsWith("auth-") &&
+    name !== "open-link" &&
+    !loginVisual
+  )
     throw Error("Masuk ke akun demo Bito terlebih dahulu.");
   if (name === "calendar-export-ics") {
     const { ics, eventCount } = buildBitoIcsCalendar({
