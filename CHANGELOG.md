@@ -12,6 +12,7 @@ Perubahan Bito per versi. Setiap rilis ditautkan ke commit dan file distribusiny
 - Perbaikan tempel gambar, pemilih area layar, dan tema yang ter-reset saat "Kurangi gerakan" diubah.
 - Galat tak terduga dicatat di `errors.log` pada perangkat, dan jendela yang berhenti dimuat ulang.
 - Tautan Privasi dan Bantuan menuju dokumen di repo. Lihat [catatan rilis](docs/releases/v0.7.0.md).
+- Tautan Kebijakan Privasi di layar login dapat dibuka sebelum masuk, dan basis data yang rusak kini dapat dikarantina di Windows.
 
 ## [0.6.3](https://github.com/feboyfierlyan/bito-desktop/releases/tag/v0.6.3) — 11 November 2026
 
