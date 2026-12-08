@@ -350,16 +350,20 @@ export function WorkspaceTaskPanel({
                     variant="danger"
                     className="task-delete-action"
                     disabled={locked || sessionDirty}
-                    onBlur={() => setConfirmDelete(false)}
+                    onBlur={() => {
+                      heldKey.current = false;
+                      setConfirmDelete(false);
+                    }}
                     onKeyDown={(e) => {
                       heldKey.current = e.repeat;
                     }}
                     onKeyUp={() => {
                       heldKey.current = false;
                     }}
-                    onClick={async () => {
+                    onClick={async (e) => {
                       // A held Enter repeats the click; it must not confirm.
-                      if (heldKey.current) return;
+                      // Pointer clicks (detail > 0) are never key repeats.
+                      if (heldKey.current && e.detail === 0) return;
                       if (!confirmDelete) {
                         setConfirmDelete(true);
                         return;
