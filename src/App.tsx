@@ -73,6 +73,19 @@ export default function App() {
   };
   useEffect(() => {
     document.body.dataset.surface = route;
+    // Screen readers and window switchers need to tell Bito's windows apart.
+    document.title =
+      (
+        {
+          pet: "Bito — Maskot",
+          chat: "Bito — Chat",
+          projects: "Bito — Ruang Kerja",
+          focus: "Bito — Ruang Kerja",
+          auth: "Bito — Masuk",
+          onboarding: "Bito — Perkenalan",
+          welcome: "Bito — Perkenalan",
+        } as Record<string, string>
+      )[route] || "Bito — Pengaturan";
     if (state) {
       document.body.dataset.solid = String(state.settings.reducedTransparency);
       document.body.dataset.motion = state.settings.reducedMotion
